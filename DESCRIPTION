@@ -1,7 +1,7 @@
 Package: rnaiqpcrvalidator
 Type: Shiny
 Title: RNAi/qPCR Validator: RT-qPCR Validation of RNA Interference Knockdowns
-Version: 3.0.0
+Version: 3.0.1
 Authors@R: person("Lucio", "Navarro-Escalante", email = "lucionavarro@cafedecolombia.com", role = c("aut", "cre"))
 Description: Interactive Shiny application for quality-controlled relative quantification of RT-qPCR data
     (Livak and efficiency-corrected Pfaffl methods), statistics on log2 expression, knockdown verdicts,
@@ -19,6 +19,7 @@ Imports:
     ggplot2 (>= 3.4.0),
     DT,
     openxlsx,
+    ragg,
     scales
 Suggests:
     svglite,
