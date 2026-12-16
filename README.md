@@ -74,11 +74,12 @@ run it on your own computer (options 2–4).
 
 - R ≥ 4.1 (R ≥ 4.3 recommended)
 - Required packages: `shiny`, `bslib`, `dplyr`, `tidyr`, `ggplot2`, `DT`, `openxlsx`
+- Recommended: `ragg` (reliable PNG/TIFF/JPEG export on all systems, including macOS without XQuartz)
 - Optional packages: `svglite` (SVG export), `multcomp` (Dunnett test)
 
 ```r
 install.packages(c("shiny", "bslib", "dplyr", "tidyr", "ggplot2", "DT", "openxlsx",
-                   "svglite", "multcomp"))
+                   "ragg", "svglite", "multcomp"))
 ```
 
 or run `source("install_dependencies.R")` from the repository folder.
