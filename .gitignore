@@ -1,0 +1,12 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+.DS_Store
+Thumbs.db
+rsconnect/
+renv/library/
+renv/staging/
+*.tmp
+/tests/testthat/_snaps/
