@@ -1,0 +1,49 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} (R ${{ matrix.r }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,  r: release }
+          - { os: ubuntu-latest,  r: oldrel-1 }
+          - { os: macos-latest,   r: release }
+          - { os: windows-latest, r: release }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"all"'
+          extra-packages: any::testthat
+
+      - name: Run tests
+        shell: Rscript {0}
+        run: |
+          res <- testthat::test_dir("tests/testthat", reporter = c("summary", "fail"), stop_on_failure = TRUE)
+          print(as.data.frame(res)[, c("file", "test", "nb", "failed", "skipped", "error")])
+
+      - name: App starts and serves the page
+        if: runner.os == 'Linux'
+        run: |
+          Rscript -e "shiny::runApp('.', port = 8765, launch.browser = FALSE)" > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765 > page.html && break; sleep 2; done
+          grep -q "RNAi/qPCR" page.html || (cat app.log; exit 1)
+          echo "App responded correctly"
