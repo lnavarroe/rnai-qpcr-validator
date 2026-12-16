@@ -7,7 +7,7 @@ authors:
     given-names: "Lucio"
     orcid: "https://orcid.org/0000-0001-7315-5669"
     affiliation: "Cenicafe"
-version: 3.0.0
+version: 3.0.1
 date-released: "2026-12-15"
 license: MIT
 repository-code: "https://github.com/lnavarroe/rnai-qpcr-validator"
