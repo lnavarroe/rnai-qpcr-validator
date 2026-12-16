@@ -124,7 +124,7 @@ or use **Publish** in RStudio.
 ### Shiny Server (your own Linux server)
 
 ```bash
-sudo su - -c "R -e \"install.packages(c('shiny','bslib','dplyr','tidyr','ggplot2','DT','openxlsx','scales','svglite','multcomp'), repos='https://cloud.r-project.org')\""
+sudo su - -c "R -e \"install.packages(c('shiny','bslib','dplyr','tidyr','ggplot2','DT','openxlsx','scales','ragg','svglite','multcomp'), repos='https://cloud.r-project.org')\""
 sudo git clone https://github.com/<github-username>/rnai-qpcr-validator.git /srv/shiny-server/rnai-qpcr-validator
 # app at http://<server>:3838/rnai-qpcr-validator/
 ```

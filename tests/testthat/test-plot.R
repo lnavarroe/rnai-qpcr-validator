@@ -33,11 +33,31 @@ test_that("significance labels agree with the statistics table", {
   expect_true(all(fmt_p(res$stats$p_adj) %in% lab))
 })
 
-test_that("figures export in every format", {
+test_that("figures export in every format without warnings", {
   p <- make_qpcr_plot(res, list())
   for (fmt in c("png", "tiff", "jpeg", "pdf", if (HAS_SVGLITE) "svg")) {
     f <- tempfile(fileext = paste0(".", fmt))
-    save_plot_file(f, p, fmt, 4, 3, "in", 150)
+    expect_no_warning(save_plot_file(f, p, fmt, 4, 3, "in", 150))
+    expect_true(file.exists(f), info = fmt)
     expect_gt(file.size(f), 1000)
   }
+})
+
+test_that("raster export also works without the ragg package", {
+  env <- environment(raster_device)
+  old <- env$HAS_RAGG
+  env$HAS_RAGG <- FALSE
+  on.exit(env$HAS_RAGG <- old)
+  p <- make_qpcr_plot(res, list())
+  for (fmt in c("png", "tiff", "jpeg")) {
+    f <- tempfile(fileext = paste0(".", fmt))
+    save_plot_file(f, p, fmt, 4, 3, "in", 100)
+    expect_gt(file.size(f), 1000)
+  }
+})
+
+test_that("a working PDF device is chosen and keeps Unicode labels", {
+  f <- tempfile(fileext = ".pdf")
+  expect_no_warning(save_plot_file(f, make_qpcr_plot(res, list(y_scale = "log2")), "pdf", 4, 3, "in", 300))
+  expect_gt(file.size(f), 1000)
 })

@@ -30,8 +30,10 @@ suppressPackageStartupMessages({
 })
 
 APP_NAME    <- "RNAi/qPCR Validator"
-APP_VERSION <- "3.0.0"
+APP_VERSION <- "3.0.1"
 HAS_SVGLITE  <- requireNamespace("svglite", quietly = TRUE)
+HAS_RAGG     <- requireNamespace("ragg", quietly = TRUE)
+IS_MAC       <- identical(Sys.info()[["sysname"]], "Darwin")
 HAS_MULTCOMP <- requireNamespace("multcomp", quietly = TRUE)
 
 # =============================================================================
@@ -1197,7 +1199,7 @@ write_results_xlsx <- function(file, res, raw_std, methods, plot = NULL, plot_di
   add("Raw_data", raw_std)
   if (!is.null(plot)) {
     tf <- tempfile(fileext = ".png")
-    ok <- tryCatch({ ggsave(tf, plot, width = plot_dims[1], height = plot_dims[2], dpi = 200); TRUE },
+    ok <- tryCatch({ save_png(tf, plot, plot_dims[1], plot_dims[2], 200); TRUE },
                    error = function(e) FALSE)
     if (ok) {
       openxlsx::addWorksheet(wb, "Plot")
@@ -1207,19 +1209,61 @@ write_results_xlsx <- function(file, res, raw_std, methods, plot = NULL, plot_di
   openxlsx::saveWorkbook(wb, file, overwrite = TRUE)
 }
 
+# Graphics devices that work on every platform. On macOS without XQuartz the Cairo and
+# X11 devices that base R uses cannot load, so:
+#   - PNG / TIFF / JPEG use the 'ragg' package when installed (no X11 needed, full Unicode);
+#     otherwise the native device (Quartz on macOS) without options it does not support.
+#   - PDF uses the first device that actually works here: cairo_pdf, Quartz PDF (macOS), base pdf.
+.device_works <- function(open_fun) {
+  f <- tempfile(fileext = ".pdf")
+  ok <- tryCatch({
+    suppressWarnings(open_fun(f))
+    grDevices::dev.off()
+    file.exists(f) && file.size(f) > 0
+  }, error = function(e) FALSE)
+  unlink(f)
+  isTRUE(ok)
+}
+
+pdf_device <- local({
+  chosen <- NULL
+  function() {
+    if (!is.null(chosen)) return(chosen)
+    chosen <<- if (.device_works(function(f) grDevices::cairo_pdf(f, width = 2, height = 2))) {
+      grDevices::cairo_pdf
+    } else if (IS_MAC && .device_works(function(f) grDevices::quartz(type = "pdf", file = f, width = 2, height = 2))) {
+      function(filename, width, height, bg = "white", ...)
+        grDevices::quartz(type = "pdf", file = filename, width = width, height = height, bg = bg)
+    } else {
+      function(filename, width, height, bg = "white", ...)
+        grDevices::pdf(file = filename, width = width, height = height, bg = bg, useDingbats = FALSE)
+    }
+    chosen
+  }
+})
+
+raster_device <- function(fmt) {
+  if (HAS_RAGG) return(switch(fmt, png = ragg::agg_png, tiff = ragg::agg_tiff, jpeg = ragg::agg_jpeg))
+  fmt   # base device chosen by ggsave
+}
+
 save_plot_file <- function(file, plot, fmt, w, h, units, dpi) {
   args <- list(filename = file, plot = plot, width = w, height = h, units = units, dpi = dpi, bg = "white")
-  dev <- switch(fmt,
-                png  = "png",
-                tiff = "tiff",
-                jpeg = "jpeg",
-                pdf  = if (capabilities("cairo")) grDevices::cairo_pdf else "pdf",
-                svg  = if (HAS_SVGLITE) svglite::svglite else "svg")
-  args$device <- dev
-  if (fmt == "tiff") args$compression <- "lzw"
+  args$device <- switch(fmt,
+                        png  = raster_device("png"),
+                        tiff = raster_device("tiff"),
+                        jpeg = raster_device("jpeg"),
+                        pdf  = pdf_device(),
+                        svg  = if (HAS_SVGLITE) svglite::svglite else "svg",
+                        stop("Unknown figure format: ", fmt))
+  if (fmt == "tiff" && (HAS_RAGG || !IS_MAC)) args$compression <- "lzw"   # Quartz TIFF has no compression
   if (fmt == "jpeg") args$quality <- 95
+  if (!HAS_RAGG && IS_MAC && fmt %in% c("png", "tiff", "jpeg")) args$type <- "quartz"
   do.call(ggplot2::ggsave, args)
+  invisible(file)
 }
+
+save_png <- function(file, plot, w, h, dpi) save_plot_file(file, plot, "png", w, h, "in", dpi)
 
 # =============================================================================
 # 9. User interface
@@ -1870,7 +1914,7 @@ server <- function(input, output, session) {
       scale <- max(30, min(sw, sh))
     }
     tf <- tempfile(fileext = ".png")
-    ggsave(tf, p, width = d[["w"]], height = d[["h"]], units = "in", dpi = scale * min(pr, 2), bg = "white")
+    save_png(tf, p, d[["w"]], d[["h"]], scale * min(pr, 2))
     list(src = tf, width = round(d[["w"]] * scale), height = round(d[["h"]] * scale),
          contentType = "image/png", alt = "qPCR figure preview")
   }, deleteFile = TRUE)

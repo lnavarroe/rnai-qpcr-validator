@@ -3,6 +3,14 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] - 2026-12-15
+
+### Fixed
+- Figure export on macOS without XQuartz: PDF export failed and TIFF/JPEG export warned, because base R's
+  Cairo/X11 devices cannot load there. PNG/TIFF/JPEG now use `ragg` (new recommended dependency) and PDF uses the
+  first device that works on the machine (Cairo PDF, Quartz PDF, then base PDF).
+- Export tests now fail on any warning and also cover the no-`ragg` fallback.
+
 ## [3.0.0] - 2026-12-15
 
 First public release of **RNAi/qPCR Validator**, merging the earlier single-method apps

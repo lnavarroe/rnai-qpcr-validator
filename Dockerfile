@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 RUN install2.r --error --skipinstalled \
-      shiny bslib dplyr tidyr ggplot2 DT openxlsx scales svglite multcomp \
+      shiny bslib dplyr tidyr ggplot2 DT openxlsx scales ragg svglite multcomp \
     && rm -rf /tmp/downloaded_packages
 
 RUN useradd --create-home shiny
