@@ -4,6 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![R >= 4.1](https://img.shields.io/badge/R-%E2%89%A5%204.1-276DC3)
 [![Launch app](https://img.shields.io/badge/Launch-online%20app-1F5F8B?logo=rstudioide&logoColor=white)](https://lnavarro.shinyapps.io/RNAi-qPCR-Validator/)
+[![DOI](https://zenodo.org/badge/github/1498426664.svg)](https://doi.org/10.5281/zenodo.25264529)
 
 An interactive R/Shiny application for **validating RNA interference (siRNA, shRNA, dsRNA) knockdowns by RT-qPCR**.
 Paste or upload raw Ct values and get quality-controlled relative quantification (Livak 2^−ΔΔCt or efficiency-corrected Pfaffl),
@@ -190,8 +191,13 @@ Tests run automatically on Linux, macOS and Windows through GitHub Actions on ev
 
 ## Citing
 
-If you use RNAi/qPCR Validator in published work, please cite the software (see [CITATION.cff](CITATION.cff), or the
-"Cite this repository" button on GitHub) and the underlying methods:
+If you use RNAi/qPCR Validator in published work, please cite the software and the underlying methods:
+
+> Navarro-Escalante, L. (2026). RNAi/qPCR Validator: an R/Shiny application for RT-qPCR validation of RNA interference knockdowns (Version v3.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25264530
+
+This DOI always resolves to the latest version; the DOI of each specific release is listed on the
+[Zenodo record]([https://doi.org/10.5281/zenodo.25264529]). You can also use the **"Cite this repository"** button on GitHub
+(generated from [CITATION.cff](CITATION.cff)).
 
 - Livak KJ, Schmittgen TD (2001). Analysis of relative gene expression data using real-time quantitative PCR and the 2^−ΔΔCT method. *Methods* 25:402–408.
 - Pfaffl MW (2001). A new mathematical model for relative quantification in real-time RT-PCR. *Nucleic Acids Res* 29:e45.
