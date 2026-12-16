@@ -1,0 +1,28 @@
+Package: rnaiqpcrvalidator
+Type: Shiny
+Title: RNAi/qPCR Validator: RT-qPCR Validation of RNA Interference Knockdowns
+Version: 3.0.0
+Authors@R: person("Lucio", "Navarro-Escalante", email = "lucionavarro@cafedecolombia.com", role = c("aut", "cre"))
+Description: Interactive Shiny application for quality-controlled relative quantification of RT-qPCR data
+    (Livak and efficiency-corrected Pfaffl methods), statistics on log2 expression, knockdown verdicts,
+    publication-ready figures and reports. This file declares dependencies for deployment and CI; the app
+    itself is app.R.
+License: MIT + file LICENSE
+URL: https://github.com/lnavarroe/rnai-qpcr-validator
+BugReports: https://github.com/lnavarroe/rnai-qpcr-validator/issues
+Depends: R (>= 4.1)
+Imports:
+    shiny (>= 1.8.0),
+    bslib (>= 0.6.0),
+    dplyr (>= 1.1.0),
+    tidyr,
+    ggplot2 (>= 3.4.0),
+    DT,
+    openxlsx,
+    scales
+Suggests:
+    svglite,
+    multcomp,
+    testthat (>= 3.0.0),
+    rsconnect
+Encoding: UTF-8

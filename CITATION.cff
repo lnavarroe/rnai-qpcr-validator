@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "RNAi/qPCR Validator: an R/Shiny application for RT-qPCR validation of RNA interference knockdowns"
+type: software
+authors:
+  - family-names: "Navarro-Escalante"
+    given-names: "Lucio"
+    orcid: "https://orcid.org/0000-0001-7315-5669"
+    affiliation: "Cenicafe"
+version: 3.0.0
+date-released: "2026-12-15"
+license: MIT
+repository-code: "https://github.com/lnavarroe/rnai-qpcr-validator"
+keywords:
+  - qPCR
+  - RT-qPCR
+  - RNAi
+  - siRNA
+  - shRNA
+  - knockdown validation
+  - Livak
+  - Pfaffl
+  - Shiny
+  - R
+abstract: >-
+  RNAi/qPCR Validator is an interactive R/Shiny application that performs quality-controlled relative
+  quantification of RT-qPCR data (Livak 2^-ddCt and efficiency-corrected Pfaffl with multiple reference
+  genes), statistics on log2-transformed expression, knockdown verdicts, publication-ready figures and
+  Excel/CSV reports for validating RNA interference experiments.
